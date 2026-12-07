@@ -2,7 +2,7 @@ name: Deploy to cyber_GO
 
 # Uploads the built site through the DirectAdmin API (scripts/da-deploy.mjs).
 # Secrets: DA_USER (DirectAdmin login), DA_KEY (DirectAdmin Login Key).
-# Variable: AUTO_DEPLOY = true -> every push to main goes live.
+# On push the mode comes from the .deploy-mode file: off | inspect | deploy.
 
 on:
   push:
@@ -33,17 +33,21 @@ jobs:
       - run: npm ci
       - run: npm run build
 
+      - name: Mode
+        id: mode
+        run: echo "mode=${{ github.event.inputs.mode }}$( [ -n '${{ github.event.inputs.mode }}' ] || tr -d '[:space:]' < .deploy-mode )" >> "$GITHUB_OUTPUT"
+
       - name: DirectAdmin
-        if: github.event_name == 'workflow_dispatch' || vars.AUTO_DEPLOY == 'true'
+        if: steps.mode.outputs.mode == 'inspect' || steps.mode.outputs.mode == 'deploy'
         env:
           DA_URL: https://s24.cyber-folks.pl:2223
           DA_DOMAIN: productpope.com
           DA_USER: ${{ secrets.DA_USER }}
           DA_KEY: ${{ secrets.DA_KEY }}
-        run: node scripts/da-deploy.mjs ${{ github.event.inputs.mode || 'deploy' }}
+        run: node scripts/da-deploy.mjs ${{ steps.mode.outputs.mode }}
 
       - name: Check old URLs on the live site
-        if: (github.event.inputs.mode || 'deploy') == 'deploy' && (github.event_name == 'workflow_dispatch' || vars.AUTO_DEPLOY == 'true')
+        if: steps.mode.outputs.mode == 'deploy'
         run: |
           sleep 5
           fail=0

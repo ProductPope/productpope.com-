@@ -46,8 +46,8 @@ kept as `previous-<date>` (one copy); a WordPress `public_html` is never deleted
 outside the web root.
 
 - Secrets (Settings → Secrets and variables → Actions): `DA_USER` (DirectAdmin login), `DA_KEY` (DirectAdmin Login Key).
-- Variable `AUTO_DEPLOY` = `true`: every push to `main` goes live. Without it, run the workflow by hand
-  (Actions → Deploy to cyber_GO → Run workflow → `inspect` or `deploy`).
+- File `.deploy-mode`: `deploy` = every push to `main` goes live; `inspect` = only list the server folder; `off` = build only.
+  The workflow can also be run by hand (Actions → Deploy to cyber_GO → Run workflow).
 - Rollback: in the DirectAdmin file manager rename `public_html` away and `previous-<date>` back to `public_html`.
 - Analytics: put the Cloudflare Web Analytics token into `src/data/site.ts` (`cfAnalyticsToken`).
 
