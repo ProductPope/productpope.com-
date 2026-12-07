@@ -2,8 +2,9 @@
    Sans for reading, mono for metadata. Nothing else. */
 
 :root {
-  --ink: #000;
-  --paper: #fff;
+  /* white on black, everywhere */
+  --ink: #fff;
+  --paper: #000;
   --text: 'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --measure: 40rem;
@@ -21,6 +22,11 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+}
+
+html {
+  color-scheme: dark;
+  background: #000;
 }
 
 body {
@@ -121,17 +127,12 @@ time {
 body.dark .site-header {
   position: absolute;
   inset: 0 0 auto 0;
-  color: var(--paper);
   z-index: 2;
 }
 
 /* ---------- hero ---------- */
 
 .hero {
-  background: var(--ink);
-  color: var(--paper);
-}
-.hero ::selection {
   background: var(--paper);
   color: var(--ink);
 }
@@ -183,10 +184,6 @@ body.dark .site-header {
   max-width: 100%;
   height: auto;
   max-height: min(72svh, 46rem);
-}
-.hero a:hover {
-  background: var(--paper);
-  color: var(--ink);
 }
 
 @media (max-width: 52rem) {
