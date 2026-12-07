@@ -38,14 +38,17 @@ npm run dev
 
 All WordPress post, category, tag and feed URLs are kept as they were. Merged pages are redirected in `public/.htaccess`.
 
-## Deploy setup (one time)
+## Deploy
 
-1. In the cyber_GO panel: enable SSH, add the public half of a new key.
-2. In GitHub → Settings → Secrets and variables → Actions add:
-   `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER`, `DEPLOY_PATH` (the domain's `public_html/`), `DEPLOY_SSH_KEY`.
-3. On the server move the WordPress files from `public_html/` into `public_html/_wp-backup/`
-   (the deploy refuses to run while `wp-config.php` is in `public_html/`; `_wp-backup/` is blocked from the web).
-4. Run the "Deploy to cyber_GO" workflow.
-5. Analytics: put the Cloudflare Web Analytics token into `src/data/site.ts` (`cfAnalyticsToken`).
+GitHub Actions builds the site and uploads it through the DirectAdmin API (`scripts/da-deploy.mjs`):
+the build is extracted into a new folder next to `public_html` and swapped in. The previous version is
+kept as `previous-<date>` (one copy); a WordPress `public_html` is never deleted, it becomes `wp-backup-<date>`,
+outside the web root.
+
+- Secrets (Settings → Secrets and variables → Actions): `DA_USER` (DirectAdmin login), `DA_KEY` (DirectAdmin Login Key).
+- Variable `AUTO_DEPLOY` = `true`: every push to `main` goes live. Without it, run the workflow by hand
+  (Actions → Deploy to cyber_GO → Run workflow → `inspect` or `deploy`).
+- Rollback: in the DirectAdmin file manager rename `public_html` away and `previous-<date>` back to `public_html`.
+- Analytics: put the Cloudflare Web Analytics token into `src/data/site.ts` (`cfAnalyticsToken`).
 
 `_migration/` holds the one-off WordPress → Markdown script and the list of old URLs.

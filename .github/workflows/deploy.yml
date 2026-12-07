@@ -1,9 +1,19 @@
 name: Deploy to cyber_GO
 
+# Uploads the built site through the DirectAdmin API (scripts/da-deploy.mjs).
+# Secrets: DA_USER (DirectAdmin login), DA_KEY (DirectAdmin Login Key).
+# Variable: AUTO_DEPLOY = true -> every push to main goes live.
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      mode:
+        description: inspect = only look, deploy = go live
+        type: choice
+        options: [inspect, deploy]
+        default: inspect
 
 concurrency:
   group: deploy
@@ -23,34 +33,25 @@ jobs:
       - run: npm ci
       - run: npm run build
 
-      # Secrets (Settings → Secrets and variables → Actions):
-      #   DEPLOY_HOST     e.g. s123.cyber-folks.pl
-      #   DEPLOY_PORT     SSH port given by cyber_GO (often 222)
-      #   DEPLOY_USER     SSH login
-      #   DEPLOY_PATH     e.g. /home/<user>/domains/productpope.com/public_html/
-      #   DEPLOY_SSH_KEY  private key whose public half is added in the panel
-      - name: Upload with rsync over SSH
+      - name: DirectAdmin
+        if: github.event_name == 'workflow_dispatch' || vars.AUTO_DEPLOY == 'true'
         env:
-          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          HOST: ${{ secrets.DEPLOY_HOST }}
-          PORT: ${{ secrets.DEPLOY_PORT }}
-          USER: ${{ secrets.DEPLOY_USER }}
-          DEST: ${{ secrets.DEPLOY_PATH }}
+          DA_URL: https://s24.cyber-folks.pl:2223
+          DA_DOMAIN: productpope.com
+          DA_USER: ${{ secrets.DA_USER }}
+          DA_KEY: ${{ secrets.DA_KEY }}
+        run: node scripts/da-deploy.mjs ${{ github.event.inputs.mode || 'deploy' }}
+
+      - name: Check old URLs on the live site
+        if: (github.event.inputs.mode || 'deploy') == 'deploy' && (github.event_name == 'workflow_dispatch' || vars.AUTO_DEPLOY == 'true')
         run: |
-          if [ -z "$HOST" ] || [ -z "$SSH_KEY" ]; then
-            echo "::warning::Deploy secrets not set yet. Build OK, upload skipped."
-            exit 0
-          fi
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
-          ssh-keyscan -p "${PORT:-22}" "$HOST" >> ~/.ssh/known_hosts
-          # Safety: refuse to deploy over a live WordPress (move it to _wp-backup/ first).
-          if ssh -i ~/.ssh/id_deploy -p "${PORT:-22}" "$USER@$HOST" "test -f '${DEST%/}/wp-config.php'"; then
-            echo "::error::wp-config.php found in DEPLOY_PATH. Move WordPress to _wp-backup/ before the first deploy."
-            exit 1
-          fi
-          # --delete removes files that are no longer in the build,
-          # but never touches the WordPress backup folder.
-          rsync -az --delete --exclude '_wp-backup/' --exclude '.well-known/' \
-            -e "ssh -i ~/.ssh/id_deploy -p ${PORT:-22}" \
-            dist/ "$USER@$HOST:${DEST%/}/"
+          sleep 5
+          fail=0
+          while read -r url; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$url")
+            case "$code" in 200|301) ;; *) echo "::error::$code $url"; fail=1;; esac
+          done < _migration/old-urls.txt
+          for p in / /blog/ /feed/ /about-me/ /190-2/; do
+            echo "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "https://productpope.com$p") <- $p"
+          done
+          exit $fail
