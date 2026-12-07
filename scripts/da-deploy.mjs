@@ -43,7 +43,7 @@ async function list(path) {
   const out = [];
   for (const [key, val] of new URLSearchParams(text)) {
     const e = Object.fromEntries(new URLSearchParams(val));
-    out.push({ path: key, name: e.name ?? key.split('/').pop(), type: e.type, size: e.size, islink: e.islink, link: e.truepath });
+    out.push({ path: key, name: key.split('/').pop(), type: e.type, size: e.size, islink: e.islink, link: e.linkpath });
   }
   return out;
 }
@@ -63,13 +63,16 @@ async function main() {
     const { text } = await da('CMD_API_FILE_MANAGER', { params: { path: ROOT } });
     for (const [k, v] of new URLSearchParams(text)) if (/(private|public)_html$/.test(k)) console.log(`raw ${k}: ${v}`);
     const privList = await list(`${ROOT}/private_html`).catch((e) => [{ name: 'ERR ' + e.message }]);
-    console.log(`private_html entries: ${privList.length} (${privList.slice(0, 6).map((e) => e.name).join(', ')})`);
+    console.log(`private_html entries: ${privList.length}`);
+    for (const e of pub) console.log(`  pub ${e.type}\t${e.name}\t${e.size}`);
+    const up = await list(`${ROOT}/public_html/wp-content/uploads`).catch(() => []);
+    for (const e of up) console.log(`  uploads ${e.type}\t${e.name}`);
     return;
   }
   if (mode !== 'deploy') throw new Error(`unknown mode ${mode}`);
 
   const priv = top.find((e) => e.name === 'private_html');
-  if (priv && priv.islink !== 'yes' && priv.type !== 'link') {
+  if (priv && priv.islink !== '1' && priv.islink !== 'yes') {
     console.log('::warning::private_html is a real folder, not a link to public_html. HTTPS may serve it instead.');
   }
 
