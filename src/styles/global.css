@@ -1,11 +1,11 @@
 /* productpope.com — black & white, typographic.
-   Serif for reading, mono for metadata. Nothing else. */
+   Sans for reading, mono for metadata. Nothing else. */
 
 :root {
   --ink: #000;
   --paper: #fff;
-  --serif: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
-  --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --text: 'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --measure: 40rem;
   --wide: 72rem;
   --gutter: clamp(1.25rem, 4vw, 3rem);
@@ -27,10 +27,9 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--serif);
-  font-size: clamp(1.125rem, 0.4vw + 1rem, 1.3125rem);
-  line-height: 1.55;
-  font-optical-sizing: auto;
+  font-family: var(--text);
+  font-size: 1.0625rem;
+  line-height: 1.6;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
@@ -62,9 +61,9 @@ a:focus-visible {
 .label,
 time {
   font-family: var(--mono);
-  font-size: 0.8125rem;
-  letter-spacing: 0.02em;
-  font-weight: 400;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  font-weight: 500;
 }
 
 .skip {
@@ -144,21 +143,22 @@ body.dark .site-header {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: end;
   gap: var(--gutter);
-  min-height: min(100svh, 62rem);
+  min-height: min(72svh, 46rem);
 }
 .hero-text {
   padding: 8rem 0 4.5rem;
 }
 .hero h1 {
-  font-weight: 400;
-  font-size: clamp(3.25rem, 8.5vw, 7.5rem);
-  line-height: 0.92;
-  letter-spacing: -0.035em;
-  margin: 0 0 2rem;
+  font-weight: 600;
+  font-size: clamp(2.25rem, 4.2vw, 3.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  margin: 0 0 1.75rem;
 }
 .hero h1 em {
   display: block;
-  font-style: italic;
+  font-style: normal;
+  font-weight: 400;
 }
 .hero .roles {
   list-style: none;
@@ -173,10 +173,16 @@ body.dark .site-header {
   margin: 0;
   align-self: end;
 }
+.hero figure {
+  display: flex;
+  justify-content: flex-end;
+}
 .hero img {
   display: block;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: auto;
+  max-height: min(72svh, 46rem);
 }
 .hero a:hover {
   background: var(--paper);
@@ -217,20 +223,21 @@ body.dark .site-header {
 }
 .section h2 {
   font-family: var(--mono);
-  font-size: 0.8125rem;
-  font-weight: 400;
+  font-size: 0.75rem;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
-  margin: 0.45rem 0 0;
+  letter-spacing: 0.06em;
+  margin: 0.35rem 0 0;
 }
 .section h2 .n {
   display: block;
 }
 .lede {
-  font-size: clamp(1.6rem, 2.2vw + 1rem, 2.5rem);
-  line-height: 1.15;
-  letter-spacing: -0.015em;
-  margin: 0 0 1.5em;
+  font-size: clamp(1.375rem, 1vw + 1rem, 1.75rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin: 0 0 1em;
 }
 .section p {
   margin: 0 0 1em;
@@ -243,12 +250,12 @@ body.dark .site-header {
 }
 
 .intro {
-  font-size: clamp(1.5rem, 1.8vw + 1rem, 2.25rem);
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+  font-size: clamp(1.25rem, 0.8vw + 1rem, 1.5rem);
+  line-height: 1.45;
+  letter-spacing: -0.005em;
 }
 
-/* definition-style lists: mono label + serif text */
+/* definition-style lists: mono label + text */
 .defs {
   margin: 0;
 }
@@ -265,7 +272,9 @@ body.dark .site-header {
 }
 .defs dt {
   font-family: var(--mono);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   margin-bottom: 0.35rem;
 }
@@ -277,16 +286,15 @@ body.dark .site-header {
   list-style: none;
   padding: 0;
   margin: 0;
-  font-size: clamp(1.5rem, 1.8vw + 1rem, 2.25rem);
-  line-height: 1.3;
-  letter-spacing: -0.01em;
+  font-size: clamp(1.25rem, 0.8vw + 1rem, 1.5rem);
+  line-height: 1.5;
 }
 .inline-list li {
   display: inline;
 }
 .inline-list li:not(:last-child)::after {
   content: ' / ';
-  font-style: italic;
+  opacity: 0.45;
 }
 
 /* ---------- post lists ---------- */
@@ -341,15 +349,15 @@ body.dark .site-header {
   margin-bottom: 1.5rem;
 }
 .page-head h1 {
-  font-weight: 400;
-  font-size: clamp(2.5rem, 5.5vw, 4.75rem);
-  line-height: 1;
-  letter-spacing: -0.03em;
+  font-weight: 600;
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
   margin: 0;
 }
 .year {
   font-family: var(--mono);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   margin: 3rem 0 0.5rem;
   font-weight: 400;
 }
@@ -370,16 +378,16 @@ body.dark .site-header {
 .prose h2,
 .prose h3,
 .prose h4 {
-  font-weight: 500;
-  line-height: 1.2;
+  font-weight: 600;
+  line-height: 1.25;
   letter-spacing: -0.01em;
   margin: 2.2em 0 0.6em;
 }
 .prose h2 {
-  font-size: 1.6em;
+  font-size: 1.45em;
 }
 .prose h3 {
-  font-size: 1.3em;
+  font-size: 1.2em;
 }
 .prose h4 {
   font-size: 1.05em;
