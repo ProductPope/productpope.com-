@@ -59,7 +59,13 @@ async function main() {
   const hasWp = pub.some((e) => e.name === 'wp-config.php');
   console.log(`public_html: ${pub.length} entries, WordPress: ${hasWp ? 'yes' : 'no'}`);
 
-  if (mode === 'inspect') return;
+  if (mode === 'inspect') {
+    const { text } = await da('CMD_API_FILE_MANAGER', { params: { path: ROOT } });
+    for (const [k, v] of new URLSearchParams(text)) if (/(private|public)_html$/.test(k)) console.log(`raw ${k}: ${v}`);
+    const privList = await list(`${ROOT}/private_html`).catch((e) => [{ name: 'ERR ' + e.message }]);
+    console.log(`private_html entries: ${privList.length} (${privList.slice(0, 6).map((e) => e.name).join(', ')})`);
+    return;
+  }
   if (mode !== 'deploy') throw new Error(`unknown mode ${mode}`);
 
   const priv = top.find((e) => e.name === 'private_html');
