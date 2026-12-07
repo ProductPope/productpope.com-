@@ -81,7 +81,7 @@ async function main() {
   if (mode !== 'deploy') throw new Error(`unknown mode ${mode}`);
 
   const priv = top.find((e) => e.name === 'private_html');
-  if (priv && priv.islink !== '1' && priv.islink !== 'yes') {
+  if (priv && priv.islink !== "1" && priv.islink !== "yes") {
     console.log('::warning::private_html is a real folder, not a link to public_html. HTTPS may serve it instead.');
   }
 

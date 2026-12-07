@@ -11,6 +11,10 @@ AddType image/svg+xml .svg
 <IfModule mod_rewrite.c>
 RewriteEngine On
 
+# Only the main domain; subdomains (chat.productpope.com -> /chat) are left alone
+RewriteCond %{HTTP_HOST} !^(www\.)?productpope\.com$ [NC]
+RewriteRule ^ - [L]
+
 # Force HTTPS and the bare domain
 # (X-Forwarded-Proto guard avoids a loop if SSL ends at a proxy)
 RewriteCond %{HTTP_HOST} ^www\. [NC]
