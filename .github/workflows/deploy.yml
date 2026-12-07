@@ -1,0 +1,56 @@
+name: Deploy to cyber_GO
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      # Secrets (Settings → Secrets and variables → Actions):
+      #   DEPLOY_HOST     e.g. s123.cyber-folks.pl
+      #   DEPLOY_PORT     SSH port given by cyber_GO (often 222)
+      #   DEPLOY_USER     SSH login
+      #   DEPLOY_PATH     e.g. /home/<user>/domains/productpope.com/public_html/
+      #   DEPLOY_SSH_KEY  private key whose public half is added in the panel
+      - name: Upload with rsync over SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          PORT: ${{ secrets.DEPLOY_PORT }}
+          USER: ${{ secrets.DEPLOY_USER }}
+          DEST: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          if [ -z "$HOST" ] || [ -z "$SSH_KEY" ]; then
+            echo "::warning::Deploy secrets not set yet. Build OK, upload skipped."
+            exit 0
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -p "${PORT:-22}" "$HOST" >> ~/.ssh/known_hosts
+          # Safety: refuse to deploy over a live WordPress (move it to _wp-backup/ first).
+          if ssh -i ~/.ssh/id_deploy -p "${PORT:-22}" "$USER@$HOST" "test -f '${DEST%/}/wp-config.php'"; then
+            echo "::error::wp-config.php found in DEPLOY_PATH. Move WordPress to _wp-backup/ before the first deploy."
+            exit 1
+          fi
+          # --delete removes files that are no longer in the build,
+          # but never touches the WordPress backup folder.
+          rsync -az --delete --exclude '_wp-backup/' --exclude '.well-known/' \
+            -e "ssh -i ~/.ssh/id_deploy -p ${PORT:-22}" \
+            dist/ "$USER@$HOST:${DEST%/}/"

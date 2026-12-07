@@ -1,0 +1,66 @@
+# productpope.com — static Astro build on cyber_GO (Apache/LiteSpeed).
+
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+AddDefaultCharset utf-8
+AddType image/webp .webp
+AddType image/svg+xml .svg
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Force HTTPS and the bare domain
+# (X-Forwarded-Proto guard avoids a loop if SSL ends at a proxy)
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^(.*)$ https://productpope.com/$1 [R=301,L]
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteRule ^(.*)$ https://productpope.com/$1 [R=301,L]
+
+# Old WordPress pages that were merged into the home page
+RewriteRule ^(index\.php/)?about-me/?$ https://productpope.com/#about [R=301,NE,L]
+RewriteRule ^ai-solutions/?$ https://productpope.com/#agentic-commerce [R=301,NE,L]
+RewriteRule ^(190-2|toolbox|sample-page)/?$ / [R=301,L]
+RewriteRule ^author/[^/]+/?$ /blog/ [R=301,L]
+
+# WordPress leftovers (the old install is kept in _wp-backup/, never public)
+RewriteRule ^_wp-backup(/.*)?$ - [F,L]
+RewriteRule ^index\.php/(.+)$ /$1 [R=301,L]
+RewriteRule ^comments/feed/?$ /feed/ [R=301,L]
+RewriteRule ^(.+)/feed/?$ /feed/ [R=301,L]
+RewriteRule ^wp-sitemap.*\.xml$ /sitemap-index.xml [R=301,L]
+RewriteRule ^(category|tag)/([^/]+)/page/\d+/?$ /$1/$2/ [R=301,L]
+RewriteRule ^blog/page/\d+/?$ /blog/ [R=301,L]
+RewriteRule ^(wp-admin|wp-login\.php|xmlrpc\.php|wp-json)(/.*)?$ - [G,L]
+
+# RSS lives at /feed/ like before
+RewriteRule ^feed/?$ /feed/index.xml [T=application/rss+xml,L]
+
+# Add the trailing slash WordPress used: /slug -> /slug/
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_URI} !\.[a-z0-9]+$ [NC]
+RewriteCond %{REQUEST_URI} !/$
+RewriteRule ^(.*)$ /$1/ [R=301,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set X-Frame-Options "SAMEORIGIN"
+# /_astro/ files are content-hashed; everything else may change
+<FilesMatch "\.(woff2?|css|js)$">
+Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+<FilesMatch "\.(webp|jpe?g|png|svg)$">
+Header set Cache-Control "public, max-age=604800"
+</FilesMatch>
+<FilesMatch "\.(html|xml)$">
+Header set Cache-Control "public, max-age=600"
+</FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css application/javascript application/rss+xml application/xml image/svg+xml
+</IfModule>

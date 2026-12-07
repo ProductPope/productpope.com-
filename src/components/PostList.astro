@@ -1,0 +1,28 @@
+---
+import { fmtDate, type Post } from '../lib/posts';
+interface Props { posts: Post[]; byYear?: boolean }
+const { posts, byYear = false } = Astro.props;
+const groups = byYear
+  ? Object.entries(
+      posts.reduce<Record<string, Post[]>>((acc, p) => {
+        (acc[p.data.date.getUTCFullYear()] ??= []).push(p);
+        return acc;
+      }, {}),
+    ).sort(([a], [b]) => Number(b) - Number(a))
+  : [['', posts] as const];
+---
+{
+  groups.map(([year, list]) => (
+    <>
+      {year && <h2 class="year">{year}</h2>}
+      <ul class="posts">
+        {list.map((p) => (
+          <li>
+            <time datetime={p.data.date.toISOString()}>{fmtDate(p.data.date)}</time>
+            <a href={`/${p.id}/`}>{p.data.title}</a>
+          </li>
+        ))}
+      </ul>
+    </>
+  ))
+}

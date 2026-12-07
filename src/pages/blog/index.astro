@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { allPosts, label } from '../../lib/posts';
+const posts = await allPosts();
+const cats = [...new Set(posts.flatMap((p) => p.data.categories))].filter((c) => c !== 'uncategorized');
+---
+
+<Base title="Writing" description="Notes on AI, Agentic Commerce and Product Discovery by Marcin Woźny.">
+  <section class="page">
+    <header class="page-head">
+      <p class="meta mono">Writing · {posts.length} posts</p>
+      <h1>Notes on AI, Agentic Commerce and Product Discovery.</h1>
+    </header>
+    <nav class="filters mono" aria-label="Categories">
+      {cats.map((c) => <a href={`/category/${c}/`}>{label(c)}</a>)}
+      <a href="/feed/">RSS</a>
+    </nav>
+    <PostList posts={posts} byYear />
+  </section>
+</Base>

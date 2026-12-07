@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { allPosts, label } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await allPosts();
+  // keep every WordPress category URL alive, even empty ones
+  const slugs = new Set(['uncategorized', 'other', 'product', 'ai', ...posts.flatMap((p) => p.data.categories)]);
+  return [...slugs].map((slug) => ({
+    params: { slug },
+    props: { slug, posts: posts.filter((p) => p.data.categories.includes(slug)) },
+  }));
+}
+const { slug, posts } = Astro.props;
+---
+
+<Base title={`Category: ${label(slug)}`}>
+  <section class="page">
+    <header class="page-head">
+      <p class="meta mono"><a href="/blog/">Writing</a> · Category</p>
+      <h1>{label(slug)}</h1>
+    </header>
+    {posts.length ? <PostList posts={posts} byYear /> : <p>Nothing here yet. <a href="/blog/">All writing</a>.</p>}
+  </section>
+</Base>
