@@ -66,7 +66,16 @@ async function main() {
     console.log(`private_html entries: ${privList.length}`);
     for (const e of pub) console.log(`  pub ${e.type}\t${e.name}\t${e.size}`);
     const up = await list(`${ROOT}/public_html/wp-content/uploads`).catch(() => []);
-    for (const e of up) console.log(`  uploads ${e.type}\t${e.name}`);
+    const walk = async (dir, depth) => {
+      for (const e of await list(dir).catch(() => [])) {
+        if (e.name === '..' || e.path === dir || !e.path.startsWith(dir + '/')) continue;
+        if (e.type === 'dir' && depth > 0) await walk(e.path, depth - 1);
+        else console.log(`  tree ${e.type}\t${e.path.replace(ROOT + '/public_html', '')}\t${e.size}`);
+      }
+    };
+    for (const y of ['2023', '2024', '2025', '2026']) await walk(`${ROOT}/public_html/wp-content/uploads/${y}`, 1);
+    await walk(`${ROOT}/public_html/chat`, 1);
+    await walk(`${ROOT}/public_html/productpope.com`, 1);
     return;
   }
   if (mode !== 'deploy') throw new Error(`unknown mode ${mode}`);
