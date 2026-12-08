@@ -9,7 +9,7 @@ export const site = {
   url: 'https://productpope.com',
   linkedin: 'https://www.linkedin.com/in/marcinwozny/',
   // Cloudflare Web Analytics token (cookie-free). Leave empty to disable.
-  cfAnalyticsToken: '',
+  cfAnalyticsToken: 'fa4ae0f18f564623975e182c7e175c14',
 };
 
 export const roles = ['Product Discovery Director at Autopay', 'PhD researcher', 'Speaker'];
