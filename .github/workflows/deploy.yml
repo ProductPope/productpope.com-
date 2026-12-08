@@ -38,7 +38,7 @@ jobs:
         run: echo "mode=${{ github.event.inputs.mode }}$( [ -n '${{ github.event.inputs.mode }}' ] || tr -d '[:space:]' < .deploy-mode )" >> "$GITHUB_OUTPUT"
 
       - name: DirectAdmin
-        if: steps.mode.outputs.mode == 'inspect' || steps.mode.outputs.mode == 'deploy'
+        if: contains(fromJSON('["inspect","deploy","delete-wp-backup"]'), steps.mode.outputs.mode)
         env:
           DA_URL: https://s24.cyber-folks.pl:2223
           DA_DOMAIN: productpope.com

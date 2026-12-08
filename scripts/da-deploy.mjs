@@ -59,6 +59,17 @@ async function main() {
   const hasWp = pub.some((e) => e.name === 'wp-config.php');
   console.log(`public_html: ${pub.length} entries, WordPress: ${hasWp ? 'yes' : 'no'}`);
 
+  if (mode === 'delete-wp-backup') {
+    // One-off, asked for by the owner: remove the WordPress backup folders.
+    const targets = top.filter((e) => /^wp-backup-\d+$/.test(e.name));
+    if (!targets.length) return console.log('no wp-backup-* folders');
+    const del = { action: 'multiple', button: 'delete', path: ROOT };
+    targets.forEach((e, i) => (del[`select${i}`] = `${ROOT}/${e.name}`));
+    await fm(del);
+    const after = await list(ROOT);
+    for (const e of targets) console.log(`${e.name}: ${after.some((x) => x.name === e.name) ? 'STILL THERE' : 'deleted'}`);
+    return;
+  }
   if (mode === 'inspect') {
     const { text } = await da('CMD_API_FILE_MANAGER', { params: { path: ROOT } });
     for (const [k, v] of new URLSearchParams(text)) if (/(private|public)_html$/.test(k)) console.log(`raw ${k}: ${v}`);
